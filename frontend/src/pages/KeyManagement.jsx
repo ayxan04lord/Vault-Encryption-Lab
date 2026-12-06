@@ -54,7 +54,14 @@ function VersionTimeline({ versions, latestVersion }) {
               v{ver}
             </span>
             <span style={{ fontSize: "0.82rem", color: "var(--text-secondary)", fontFamily: "var(--font-mono)" }}>
-              {info.creation_time ? new Date(info.creation_time).toLocaleString() : "—"}
+              {info.creation_time
+                ? (() => {
+                    const v = info.creation_time;
+                    // Vault returns either a Unix timestamp (int/float) or an ISO string
+                    const d = typeof v === "number" ? new Date(v * 1000) : new Date(v);
+                    return isNaN(d.getTime()) ? String(v) : d.toLocaleString();
+                  })()
+                : "—"}
             </span>
             {isLatest && <span className="badge badge-success">current</span>}
           </div>
